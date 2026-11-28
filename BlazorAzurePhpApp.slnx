@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="read.me" />
+  </Folder>
+  <Project Path="BlazorAzurePhpApp/BlazorAzurePhpApp.csproj" />
+</Solution>

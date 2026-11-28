@@ -1,0 +1,43 @@
+﻿@page "/{filename}.spc"
+@using System.Diagnostics
+@((MarkupString)HTMLBody)
+
+@code {
+    [Parameter]
+    public string? filename { get; set; }
+    private string HTMLBody = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var path = $"php/{filename}.php";
+        var psi = new ProcessStartInfo
+        {
+            FileName = @"php-bin/php-cgi.exe",
+            Arguments = $"\"{path}\"",
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+
+        using var process = Process.Start(psi);
+
+        var output = await process!.StandardOutput.ReadToEndAsync();
+
+        await process.WaitForExitAsync();
+        // Remove BOM
+        output = output.TrimStart('\uFEFF');
+
+        // Find end of CGI headers
+        var bodyStart = output.IndexOf("\r\n\r\n");
+
+        if (bodyStart >= 0)
+        {
+            HTMLBody = output[(bodyStart + 4)..];
+        }
+        else
+        {
+            HTMLBody = output;
+        }
+    }
+}
